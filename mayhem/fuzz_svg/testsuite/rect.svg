@@ -1,0 +1,1 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="30mm" height="20mm" viewBox="0 0 30 20"><style>.a{fill:#f00;stroke:blue}</style><g transform="translate(1 2) rotate(10)"><rect class="a" x="1" y="1" width="5" height="5" rx="1"/><circle cx="10" cy="10" r="3" fill="rgb(0,128,0)"/><path d="M0 0L10 10C 20 20 30 30 40 40z"/><text x="2" y="3">Hi</text></g></svg>

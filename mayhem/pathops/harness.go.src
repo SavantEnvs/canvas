@@ -1,0 +1,39 @@
+package fuzz
+
+import (
+	"bytes"
+	"testing"
+
+	"github.com/tdewolff/canvas"
+)
+
+// FuzzPathOps splits the input at the first '|' into two SVG path strings and runs the boolean,
+// settle, offset and dash operations on them. The whole input also goes through Path.GobDecode.
+func FuzzPathOps(f *testing.F) {
+	f.Fuzz(func(t *testing.T, data []byte) {
+		// Path.GobDecode: the deserializer, fed the raw input. Only the decode is exercised; the
+		// decoded command stream is not trusted to be a well-formed path.
+		var g canvas.Path
+		_ = g.GobDecode(data)
+
+		a, b, ok := bytes.Cut(data, []byte("|"))
+		if !ok {
+			t.Skip()
+		}
+		p, err := canvas.ParseSVGPath(string(a))
+		if err != nil {
+			t.Skip()
+		}
+		q, err := canvas.ParseSVGPath(string(b))
+		if err != nil {
+			t.Skip()
+		}
+		_ = p.Settle(canvas.NonZero)
+		_ = p.And(q)
+		_ = p.Or(q)
+		_ = p.Xor(q)
+		_ = p.Not(q)
+		_ = p.Offset(1.0, 0.01)
+		_ = p.Dash(0.0, 2.0, 1.0)
+	})
+}

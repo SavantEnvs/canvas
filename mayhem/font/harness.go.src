@@ -1,0 +1,21 @@
+package fuzz
+
+import (
+	"testing"
+
+	"github.com/tdewolff/canvas"
+)
+
+// FuzzFont feeds a font file (SFNT/OTF/TTC/WOFF/WOFF2/EOT) to canvas.LoadFont, then lays out text.
+func FuzzFont(f *testing.F) {
+	f.Fuzz(func(t *testing.T, data []byte) {
+		font, err := canvas.LoadFont(data, 0, canvas.FontRegular)
+		if err != nil {
+			t.Skip()
+		}
+		face := font.Face(12.0, canvas.Black)
+		_ = face.Metrics()
+		_, _ = face.ToPath("Hello, Wörld! fi 123 ABC")
+		_ = face.TextWidth("The quick brown fox")
+	})
+}

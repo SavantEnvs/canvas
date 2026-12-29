@@ -1,0 +1,18 @@
+package fuzz
+
+import (
+	"testing"
+
+	"github.com/tdewolff/canvas"
+)
+
+// FuzzLaTeX feeds a formula to canvas.ParseLaTeX (pure-Go TeX engine, then DVI to path).
+func FuzzLaTeX(f *testing.F) {
+	f.Fuzz(func(t *testing.T, data []byte) {
+		p, err := canvas.ParseLaTeX(string(data))
+		if err != nil || p == nil {
+			t.Skip()
+		}
+		_ = p.Bounds()
+	})
+}

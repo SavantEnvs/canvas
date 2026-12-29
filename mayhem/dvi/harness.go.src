@@ -1,0 +1,30 @@
+package fuzz
+
+import (
+	"testing"
+
+	canvasFont "github.com/tdewolff/font"
+
+	"github.com/tdewolff/canvas"
+)
+
+// stubFonts supplies a fixed-advance font for every DVI font selection: the DVI interpreter itself
+// (opcodes, stack, registers, font definitions) is what is under test, not glyph drawing.
+type stubFonts struct{}
+
+func (stubFonts) Get(string, float64) canvas.DVIFont { return stubFont{} }
+
+type stubFont struct{}
+
+func (stubFont) Draw(canvasFont.Pather, float64, float64, uint32) float64 { return 1.0 }
+
+// FuzzDVI feeds a DVI file to canvas.DVI2Path.
+func FuzzDVI(f *testing.F) {
+	f.Fuzz(func(t *testing.T, data []byte) {
+		p, err := canvas.DVI2Path(data, stubFonts{})
+		if err != nil || p == nil {
+			t.Skip()
+		}
+		_ = p.Bounds()
+	})
+}

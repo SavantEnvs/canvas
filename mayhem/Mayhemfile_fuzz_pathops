@@ -1,0 +1,9 @@
+project: savantenvs/canvas
+target: fuzz_pathops
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/fuzz_pathops/testsuite
+cmds:
+  - cmd: /mayhem/fuzz_pathops
+    libfuzzer: true
+    timeout: 10

@@ -1,0 +1,21 @@
+package fuzz
+
+import (
+	"testing"
+
+	"github.com/tdewolff/canvas"
+)
+
+// FuzzSVGPath feeds SVG path data to canvas.ParseSVGPath and exercises the resulting path.
+func FuzzSVGPath(f *testing.F) {
+	f.Fuzz(func(t *testing.T, data []byte) {
+		p, err := canvas.ParseSVGPath(string(data))
+		if err != nil {
+			t.Skip()
+		}
+		_ = p.String()
+		_ = p.Bounds()
+		_ = p.Flatten(0.01)
+		_ = p.Stroke(1.0, canvas.RoundCap, canvas.RoundJoin, 0.01)
+	})
+}
